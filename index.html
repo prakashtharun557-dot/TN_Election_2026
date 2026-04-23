@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tamil Nadu Election 2026 — Pre-Poll Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f0; color: #1a1a1a; min-height: 100vh; padding: 24px 16px; }
+  .container { max-width: 960px; margin: 0 auto; }
+
+  .db-header { background: #fff; border-radius: 14px; border: 0.5px solid #e0ddd5; padding: 20px 24px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  .db-title { font-size: 20px; font-weight: 600; color: #111; }
+  .db-sub { font-size: 12px; color: #888; margin-top: 4px; }
+  .badge { background: #E6F1FB; color: #185FA5; font-size: 11px; font-weight: 500; padding: 4px 12px; border-radius: 20px; white-space: nowrap; align-self: flex-start; margin-top: 4px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: #fff; border-radius: 10px; border: 0.5px solid #e0ddd5; padding: 14px 16px; }
+  .kpi-label { font-size: 11px; color: #888; margin-bottom: 5px; letter-spacing: .03em; }
+  .kpi-val { font-size: 26px; font-weight: 600; }
+  .kpi-sub { font-size: 11px; color: #888; margin-top: 3px; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab { padding: 7px 16px; border-radius: 8px; font-size: 13px; border: 0.5px solid #d5d2ca; background: #fff; color: #555; cursor: pointer; transition: all .15s; font-family: inherit; }
+  .tab:hover { background: #f0ede8; }
+  .tab.active { background: #E6F1FB; color: #185FA5; border-color: #b5d4f4; font-weight: 500; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .card { background: #fff; border: 0.5px solid #e0ddd5; border-radius: 14px; padding: 16px 18px; }
+  .card-title { font-size: 13px; font-weight: 600; color: #111; margin-bottom: 12px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; font-size: 11px; color: #555; }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  .survey-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .survey-table th { font-weight: 600; font-size: 11px; color: #888; text-align: left; padding: 7px 10px; border-bottom: 0.5px solid #e5e2da; }
+  .survey-table td { padding: 8px 10px; border-bottom: 0.5px solid #f0ede8; color: #222; }
+  .survey-table tr:last-child td { border-bottom: none; }
+  .survey-table tr:hover td { background: #fafaf8; }
+
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+
+  .bar-wrap { height: 10px; background: #f0ede8; border-radius: 6px; overflow: hidden; margin-top: 5px; }
+  .bar-fill { height: 100%; border-radius: 6px; transition: width .4s; }
+  .bar-row { margin-bottom: 14px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 12px; color: #333; }
+
+  .insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .insight { background: #f5f5f0; border-radius: 10px; padding: 12px 14px; }
+  .insight-label { font-size: 11px; color: #888; margin-bottom: 5px; }
+  .insight-val { font-size: 15px; font-weight: 600; color: #111; }
+
+  .insight-card { background: #fff; border: 0.5px solid #e0ddd5; border-radius: 14px; padding: 16px 18px; margin-top: 14px; }
+  .insight-text { font-size: 13px; color: #555; line-height: 1.75; }
+
+  .footer { font-size: 11px; color: #aaa; margin-top: 20px; padding-top: 12px; border-top: 0.5px solid #e5e2da; text-align: center; }
+
+  @media (max-width: 600px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-row { grid-template-columns: 1fr; }
+    .insight-grid { grid-template-columns: repeat(2, 1fr); }
+    .db-header { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="db-header">
+    <div>
+      <div class="db-title">Tamil Nadu Assembly Election 2026 — Pre-Poll Dashboard</div>
+      <div class="db-sub">Aggregated from 8 pre-poll surveys &nbsp;·&nbsp; Voting: April 23, 2026 &nbsp;·&nbsp; Results: May 4, 2026 &nbsp;·&nbsp; 234 total seats &nbsp;·&nbsp; Majority: 118</div>
+    </div>
+    <div class="badge">Data from 8 surveys</div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">DMK+ avg projection</div>
+      <div class="kpi-val" style="color:#185FA5">~127</div>
+      <div class="kpi-sub">seats (range: 100–159)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">AIADMK+ avg projection</div>
+      <div class="kpi-val" style="color:#993C1D">~91</div>
+      <div class="kpi-sub">seats (range: 38–116)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">TVK avg vote share</div>
+      <div class="kpi-val" style="color:#3B6D11">~20%</div>
+      <div class="kpi-sub">2–8 seats projected</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Undecided voters</div>
+      <div class="kpi-val" style="color:#888">18%</div>
+      <div class="kpi-sub">key swing factor</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showView('seats',this)">Seat projections</button>
+    <button class="tab" onclick="showView('voteshare',this)">Vote share</button>
+    <button class="tab" onclick="showView('cm',this)">CM preference</button>
+  </div>
+
+  <!-- SEATS VIEW -->
+  <div id="view-seats" class="view active">
+    <div class="charts-row">
+      <div class="card">
+        <div class="card-title">Seat projection by survey (out of 234)</div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#378ADD"></span>DMK+</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#D85A30"></span>AIADMK+</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#639922"></span>TVK</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#888780"></span>Others</span>
+        </div>
+        <div style="position:relative;height:260px">
+          <canvas id="seatsChart" role="img" aria-label="Stacked bar chart of seat projections across 8 surveys">DMK+ leads in most surveys ranging 100-159 seats.</canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Average seat distribution (all surveys)</div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#378ADD"></span>DMK+ ~54%</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#D85A30"></span>AIADMK+ ~39%</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#639922"></span>TVK ~2%</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#888780"></span>Others ~5%</span>
+        </div>
+        <div style="position:relative;height:260px">
+          <canvas id="donutChart" role="img" aria-label="Donut chart of average seat share">DMK+ 54%, AIADMK+ 39%, TVK 2%, Others 5%</canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Survey comparison table</div>
+      <table class="survey-table">
+        <thead><tr><th>Survey</th><th>DMK+ seats</th><th>AIADMK+ seats</th><th>TVK seats</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td>Junior Vikatan</td><td><span class="pill" style="background:#E6F1FB;color:#0C447C">121</span></td><td><span class="pill" style="background:#FAECE7;color:#712B13">83</span></td><td><span class="pill" style="background:#EAF3DE;color:#27500A">3</span></td><td><span class="pill" style="background:#E6F1FB;color:#0C447C">DMK+ edge</span></td></tr>
+          <tr><td>Vote Vibe (News18)</td><td><span class="pill" style="background:#E6F1FB;color:#0C447C">113–123</span></td><td><span class="pill" style="background:#FAECE7;color:#712B13">106–116</span></td><td><span class="pill" style="background:#EAF3DE;color:#27500A">2–8</span></td><td><span class="pill" style="background:#FAEEDA;color:#633806">Very close</span></td></tr>
+          <tr><td>Dinamalar</td><td><span class="pill" style="background:#FAECE7;color:#712B13">~105</span></td><td><span class="pill" style="background:#FAECE7;color:#712B13">~115</span></td><td><span class="pill" style="background:#EAF3DE;color:#27500A">—</span></td><td><span class="pill" style="background:#FAECE7;color:#712B13">AIADMK+ edge</span></td></tr>
+          <tr><td>Parawheel</td><td><span class="pill" style="background:#E6F1FB;color:#0C447C">~130</span></td><td><span class="pill" style="background:#FAECE7;color:#712B13">~95</span></td><td><span class="pill" style="background:#EAF3DE;color:#27500A">~5</span></td><td><span class="pill" style="background:#E6F1FB;color:#0C447C">DMK+ lead</span></td></tr>
+          <tr><td>Agni News</td><td><span class="pill" style="background:#E6F1FB;color:#0C447C">~150</span></td><td><span class="pill" style="background:#FAECE7;color:#712B13">~70</span></td><td><span class="pill" style="background:#EAF3DE;color:#27500A">~4</span></td><td><span class="pill" style="background:#E6F1FB;color:#0C447C">DMK+ sweep</span></td></tr>
+          <tr><td>Lok Poll</td><td><span class="pill" style="background:#E6F1FB;color:#0C447C">~159</span></td><td><span class="pill" style="background:#FAECE7;color:#712B13">~38</span></td><td><span class="pill" style="background:#EAF3DE;color:#27500A">~6</span></td><td><span class="pill" style="background:#E6F1FB;color:#0C447C">DMK+ landslide</span></td></tr>
+          <tr><td>Chanakya TV</td><td><span class="pill" style="background:#E6F1FB;color:#0C447C">~110</span></td><td><span class="pill" style="background:#FAECE7;color:#712B13">~108</span></td><td><span class="pill" style="background:#EAF3DE;color:#27500A">~5</span></td><td><span class="pill" style="background:#FAEEDA;color:#633806">Photo finish</span></td></tr>
+          <tr><td>Thanthi TV</td><td><span class="pill" style="background:#E6F1FB;color:#0C447C">~112</span></td><td><span class="pill" style="background:#FAECE7;color:#712B13">~105</span></td><td><span class="pill" style="background:#EAF3DE;color:#27500A">~4</span></td><td><span class="pill" style="background:#FAEEDA;color:#633806">Very close</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- VOTE SHARE VIEW -->
+  <div id="view-voteshare" class="view">
+    <div class="charts-row">
+      <div class="card">
+        <div class="card-title">Vote share comparison across surveys (%)</div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#378ADD"></span>DMK+</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#D85A30"></span>AIADMK+</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#639922"></span>TVK</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#888780"></span>NTK</span>
+        </div>
+        <div style="position:relative;height:260px">
+          <canvas id="voteShareChart" role="img" aria-label="Grouped bar chart of vote share percentages">DMK+ 32-41%, AIADMK+ 22-38%, TVK 23-25%</canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Average party vote share breakdown</div>
+        <div style="margin-top:8px">
+          <div class="bar-row">
+            <div class="bar-label"><span>DMK+ alliance</span><span style="font-weight:600">~37%</span></div>
+            <div class="bar-wrap"><div class="bar-fill" style="width:37%;background:#378ADD"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>AIADMK+ alliance</span><span style="font-weight:600">~33%</span></div>
+            <div class="bar-wrap"><div class="bar-fill" style="width:33%;background:#D85A30"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>TVK (Vijay)</span><span style="font-weight:600">~20%</span></div>
+            <div class="bar-wrap"><div class="bar-fill" style="width:20%;background:#639922"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>NTK (Seeman)</span><span style="font-weight:600">~7%</span></div>
+            <div class="bar-wrap"><div class="bar-fill" style="width:7%;background:#888780"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span>Others</span><span style="font-weight:600">~3%</span></div>
+            <div class="bar-wrap"><div class="bar-fill" style="width:3%;background:#B4B2A9"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="insight-card">
+      <div class="card-title">Key insight — the TVK paradox</div>
+      <div class="insight-text">TVK commands ~20% vote share across surveys — yet most surveys project only 2–8 seats. This is the defining story of 2026: a massive popular following concentrated unevenly, without the grassroots network to convert votes into victories. Combined with NTK's ~7%, nearly 30% of the total vote is absorbed by third forces — compressing the winning threshold for major parties to just 35–36%, making every swing seat critical.</div>
+    </div>
+  </div>
+
+  <!-- CM PREFERENCE VIEW -->
+  <div id="view-cm" class="view">
+    <div class="charts-row">
+      <div class="card">
+        <div class="card-title">Preferred Chief Minister (Vote Vibe / News18)</div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#378ADD"></span>M.K. Stalin (39.9%)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#D85A30"></span>EPS (37.5%)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#639922"></span>Vijay (14.7%)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#888780"></span>Others (7.9%)</span>
+        </div>
+        <div style="position:relative;height:260px">
+          <canvas id="cmChart" role="img" aria-label="Donut chart of CM preference">Stalin 39.9%, EPS 37.5%, Vijay 14.7%</canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">How voters perceive the contest</div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#378ADD"></span>Purely 2-way (41.2%)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#85B7EB"></span>Somewhat 2-way (12.6%)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#639922"></span>Somewhat 3-way (18.7%)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#97C459"></span>Purely 3-way (12%)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#888780"></span>Undecided (15.5%)</span>
+        </div>
+        <div style="position:relative;height:260px">
+          <canvas id="contestTypeChart" role="img" aria-label="Donut chart of contest perception">41% see it as two-way, 30% three-way, 15% undecided</canvas>
+        </div>
+      </div>
+    </div>
+    <div class="insight-grid">
+      <div class="insight"><div class="insight-label">Stalin preference</div><div class="insight-val" style="color:#185FA5">39.9%</div></div>
+      <div class="insight"><div class="insight-label">EPS preference</div><div class="insight-val" style="color:#993C1D">37.5%</div></div>
+      <div class="insight"><div class="insight-label">Vijay preference</div><div class="insight-val" style="color:#3B6D11">14.7%</div></div>
+      <div class="insight"><div class="insight-label">Swing seats</div><div class="insight-val">~60 seats</div></div>
+      <div class="insight"><div class="insight-label">Undecided voters</div><div class="insight-val">15.6–18%</div></div>
+      <div class="insight"><div class="insight-label">Majority needed</div><div class="insight-val">118 seats</div></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Sources: Junior Vikatan · Vote Vibe/News18 · Dinamalar · Parawheel · Agni News · Lok Poll · Chanakya TV · Thanthi TV<br>
+    All data from pre-poll surveys released before the legally mandated silence period. Not official election data. For informational purposes only.
+  </div>
+</div>
+
+<script>
+function showView(v, btn) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  btn.classList.add('active');
+}
+
+const surveys = ['Jr Vikatan','Vote Vibe','Dinamalar','Parawheel','Agni','Lok Poll','Chanakya','Thanthi'];
+const dmkSeats = [121,118,105,130,150,159,110,112];
+const admkSeats = [83,111,115,95,70,38,108,105];
+const tvkSeats = [3,5,4,5,4,6,5,4];
+const othersSeats = dmkSeats.map((d,i) => Math.max(0, 234-d-admkSeats[i]-tvkSeats[i]));
+
+new Chart(document.getElementById('seatsChart'), {
+  type: 'bar',
+  data: {
+    labels: surveys,
+    datasets: [
+      {label:'DMK+', data:dmkSeats, backgroundColor:'#378ADD'},
+      {label:'AIADMK+', data:admkSeats, backgroundColor:'#D85A30'},
+      {label:'TVK', data:tvkSeats, backgroundColor:'#639922'},
+      {label:'Others', data:othersSeats, backgroundColor:'#888780'}
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{mode:'index'} },
+    scales:{
+      x:{ stacked:true, ticks:{font:{size:10}, autoSkip:false, maxRotation:35} },
+      y:{ stacked:true, max:234, ticks:{font:{size:10}}, grid:{color:'rgba(0,0,0,0.05)'},
+        afterDraw(chart){
+          const ctx=chart.ctx, y=chart.scales.y.getPixelForValue(118);
+          ctx.save(); ctx.setLineDash([5,5]);
+          ctx.strokeStyle='rgba(100,100,100,0.5)'; ctx.lineWidth=1.5;
+          ctx.beginPath(); ctx.moveTo(chart.chartArea.left,y); ctx.lineTo(chart.chartArea.right,y); ctx.stroke();
+          ctx.fillStyle='rgba(80,80,80,0.8)'; ctx.font='bold 10px sans-serif';
+          ctx.fillText('Majority 118', chart.chartArea.right-78, y-5);
+          ctx.restore();
+        }
+      }
+    }
+  }
+});
+
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['DMK+ (~127 seats)','AIADMK+ (~91 seats)','TVK (~5 seats)','Others (~11 seats)'],
+    datasets: [{data:[127,91,5,11], backgroundColor:['#378ADD','#D85A30','#639922','#888780'], borderWidth:2, borderColor:'#fff'}]
+  },
+  options: { responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{legend:{display:false}, tooltip:{callbacks:{label:d=>' '+d.label+': '+d.raw}}} }
+});
+
+new Chart(document.getElementById('voteShareChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Jr Vikatan','Vote Vibe','Dinamalar','Parawheel','Loyola Survey'],
+    datasets: [
+      {label:'DMK+', data:[37.5,40,32,41.5,25.3], backgroundColor:'#378ADD'},
+      {label:'AIADMK+', data:[33.6,38,36,36.2,22.8], backgroundColor:'#D85A30'},
+      {label:'TVK', data:[24.7,null,23,null,24.7], backgroundColor:'#639922'},
+      {label:'NTK', data:[null,null,7,null,null], backgroundColor:'#888780'}
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false} },
+    scales:{
+      x:{ ticks:{font:{size:10}, autoSkip:false, maxRotation:35} },
+      y:{ max:50, ticks:{font:{size:10}, callback:v=>v+'%'}, grid:{color:'rgba(0,0,0,0.05)'} }
+    }
+  }
+});
+
+new Chart(document.getElementById('cmChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['M.K. Stalin','Edappadi (EPS)','Vijay (TVK)','Others/Undecided'],
+    datasets: [{data:[39.9,37.5,14.7,7.9], backgroundColor:['#378ADD','#D85A30','#639922','#888780'], borderWidth:2, borderColor:'#fff'}]
+  },
+  options: { responsive:true, maintainAspectRatio:false, cutout:'60%', plugins:{legend:{display:false}, tooltip:{callbacks:{label:d=>' '+d.label+': '+d.raw+'%'}}} }
+});
+
+new Chart(document.getElementById('contestTypeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Purely 2-way','Somewhat 2-way','Somewhat 3-way','Purely 3-way','Undecided'],
+    datasets: [{data:[41.2,12.6,18.7,12,15.5], backgroundColor:['#378ADD','#85B7EB','#639922','#97C459','#888780'], borderWidth:2, borderColor:'#fff'}]
+  },
+  options: { responsive:true, maintainAspectRatio:false, cutout:'60%', plugins:{legend:{display:false}, tooltip:{callbacks:{label:d=>' '+d.label+': '+d.raw+'%'}}} }
+});
+</script>
+</body>
+</html>
